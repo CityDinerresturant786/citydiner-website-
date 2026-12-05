@@ -9,6 +9,7 @@ button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{ba
 .fl .on.a{background:var(--g);color:#000;border-color:var(--g)}.fl .on.v{background:var(--ok);border-color:var(--ok)}.fl .on.n{background:#c0392b;border-color:#c0392b}
 #nav{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin-top:6px}#nav a{padding:5px 12px;border-radius:14px;background:var(--c);color:var(--g);font-size:13px;cursor:pointer}
 main{padding:0 10px}h2{color:var(--g);font:700 20px Georgia,serif;margin:18px 0 8px;scroll-margin-top:120px}
+.sub{font:700 15px system-ui,sans-serif;margin:14px 0 8px;padding:6px 12px;border-radius:8px;background:var(--c);display:inline-block}.sub.v{color:#2ecc71}.sub.n{color:#ff7b6b}
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .card{background:var(--c);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .ph{height:110px;background:linear-gradient(135deg,#1d4032,#0e211a);display:grid;place-items:center;position:relative;font:700 38px Georgia,serif;color:#3d6b57}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -35,7 +36,7 @@ main{padding:0 10px}h2{color:var(--g);font:700 20px Georgia,serif;margin:18px 0 
 .sh .pri.alt{background:none;border:1px solid var(--g);color:var(--g)}.er{color:#ff6b6b;font-size:13px;margin-top:8px}.ds{color:var(--g)}.note{font-size:12px;color:var(--m);margin:6px 0}
 .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.or .lk{display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border-radius:6px;background:#2b4a3c;color:var(--t);text-decoration:none}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}html,body{max-width:100%;overflow-x:hidden}input,select,textarea{font-size:16px!important}
-</style></head><body>
+</style><link rel="preload" as="image" href="hero.jpg"></head><body>
 <div class="hero"><h1 onclick="tap()">City Diner Restaurant</h1><div class="hb"><button class="mb" onclick="openMV()">📖 View Full Menu</button><a class="mb" id="call" href="tel:+919665868378">📞 Call Now</a></div></div>
 <div class="top"><div class="fl"><button id="fa" class="a on" onclick="setF('a')">All Dishes</button><button id="fv" class="v" onclick="setF('v')">🟢 Veg only</button><button id="fn" class="n" onclick="setF('n')">🔴 Non-veg only</button></div><input id="q" placeholder="Search dish…" oninput="render()" style="margin:0"><div id="nav"></div></div>
 <main id="menu"></main><div id="bar"></div>
@@ -96,22 +97,28 @@ const cats=()=>[...new Set(M.map(i=>i.c))];
 function setF(x){F=x;['a','v','n'].forEach(k=>$('#f'+k).classList.toggle('on',F==k));render()}
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function stp(k){return `<span class="st"><button onclick="chg('${k}',-1)">−</button>${cart[k]}<button onclick="chg('${k}',1)">+</button></span>`}
-function opt(i,s,lab,p){const k=i.id+'|'+s;return `<div class="o"><span>${lab} ₹${p}</span>${cart[k]?stp(k):`<button class="add" onclick="chg('${k}',1)">ADD</button>`}</div>`}
+function opt(i,s,lab,p){const k=i.id+'|'+s;return `<div class="o" data-k="${k}"><span>${lab} ₹${p}</span>${cart[k]?stp(k):`<button class="add" onclick="chg('${k}',1)">ADD</button>`}</div>`}
 function pu(u){u=(u||'').trim();if(!u)return'';let m;try{const x=new URL(u),h=x.hostname;
 if(/google\./.test(h)&&x.searchParams.get('imgurl'))return x.searchParams.get('imgurl');
 if(h=='drive.google.com'||h=='docs.google.com'){m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);if(m)return 'https://lh3.googleusercontent.com/d/'+m[1]+'=w600'}
 if(/dropbox\.com$/.test(h))return u.replace(/([?&])dl=0/,'$1raw=1');
 if(h=='unsplash.com'&&(m=x.pathname.match(/\/photos\/([^/]+)/)))return 'https://unsplash.com/photos/'+m[1].slice(-11)+'/download?w=600'}catch(e){}return u}
 const isVid=u=>/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u||'');
-function media(i){if(!i.p)return '';const u=esc(pu(i.p));return (i.mt=='video'||isVid(i.p))?`<video src="${u}" muted loop playsinline autoplay preload="metadata" onerror="this.remove()"></video>`:`<img loading="lazy" referrerpolicy="no-referrer" src="${u}" alt="" onerror="this.remove()">`}
+function media(i){if(!i.p)return '';const u=esc(pu(i.p));return (i.mt=='video'||isVid(i.p))?`<video src="${u}" muted loop playsinline autoplay preload="metadata" onerror="this.remove()"></video>`:`<img decoding="async" referrerpolicy="no-referrer" src="${u}" alt="" onerror="this.remove()">`}
 function card(i){let o='';if(i.h>0)o+=opt(i,'h','Half',i.h);if(i.f>0)o+=opt(i,'f',i.h>0?'Full':'Price',i.f);if(!o)o='<div class="o sm">Price on request</div>';
 return `<div class="card"><div class="ph"><span>${esc(i.n[0])}</span>${media(i)}</div><div class="b"><div class="n">${i.t=='b'?'':`<i class="d ${i.t=='n'?'nv':'v'}"></i>`}${esc(i.n)}</div>${o}</div></div>`}
-function render(){const q=$('#q').value.toLowerCase();let h='',nav='';cats().forEach((c,k)=>{const a=M.filter(i=>i.c==c&&(F=='a'||i.t=='b'||i.t==F)&&i.n.toLowerCase().includes(q));if(!a.length)return;nav+=`<a onclick="go('c${k}')">${esc(c)}</a>`;h+=`<h2 id="c${k}">${esc(c)}</h2><div class="gr">${a.map(card).join('')}</div>`});$('#nav').innerHTML=nav;$('#menu').innerHTML=h||'<p class="em">No dishes found</p>';bar()}
+const PL={};function preload(){M.forEach(i=>{if(!i.p||i.mt=='video'||isVid(i.p))return;const u=pu(i.p);if(u&&!PL[u]){PL[u]=1;const im=new Image();im.referrerPolicy='no-referrer';im.src=u}})}
+function render(){preload();const q=$('#q').value.toLowerCase();let h='',nav='';cats().forEach((c,k)=>{const a=M.filter(i=>i.c==c&&(F=='a'||i.t=='b'||i.t==F)&&i.n.toLowerCase().includes(q));if(!a.length)return;nav+=`<a onclick="go('c${k}')">${esc(c)}</a>`;const gr=x=>`<div class="gr">${x.map(card).join('')}</div>`,V=a.filter(i=>i.t=='v'),N=a.filter(i=>i.t=='n'),B=a.filter(i=>i.t=='b');
+let body=gr(a);if(V.length&&N.length)body=(B.length?gr(B):'')+`<h3 class="sub v">🟢 Veg ${esc(c)}</h3>`+gr(V)+`<h3 class="sub n">🔴 Non-Veg ${esc(c)}</h3>`+gr(N);
+h+=`<h2 id="c${k}">${esc(c)}</h2>${body}`});$('#nav').innerHTML=nav;$('#menu').innerHTML=h||'<p class="em">No dishes found</p>';bar()}
 function lines(){return Object.entries(cart).map(([k,q])=>{const[id,s]=k.split('|'),i=M.find(x=>x.id==id);return i?{i,s,q,k,p:s=='h'?i.h:i.f}:null}).filter(Boolean)}
 const sub=()=>lines().reduce((a,x)=>a+x.p*x.q,0);
 function fee(){const e=$('#ar'),a=e?e.value.trim().toLowerCase():'',m=AR().find(x=>x.n.toLowerCase()==a);if(m)return m.f;if(dist!=null){const r=C.s.find(x=>dist<=x[0]);return r?r[1]:null}return -1}
 function bar(){const l=lines(),n=l.reduce((a,x)=>a+x.q,0);$('#bar').style.display=n?'flex':'none';$('#bar').innerHTML=`<span>${n} item${n>1?'s':''} · ₹${sub()}</span><button onclick="openCart()">View Cart</button>`}
-function chg(k,d){cart[k]=Math.max(0,(cart[k]||0)+d);if(!cart[k])delete cart[k];render();if($('#cl'))paintCart()}
+function chg(k,d){cart[k]=Math.max(0,(cart[k]||0)+d);if(!cart[k])delete cart[k];
+const[id,s]=k.split('|'),i=M.find(x=>x.id==id);
+document.querySelectorAll('#menu .o[data-k="'+k+'"]').forEach(el=>{if(i)el.outerHTML=opt(i,s,s=='h'?'Half':(i.h>0?'Full':'Price'),s=='h'?i.h:i.f)});
+bar();if($('#cl'))paintCart()}
 function modal(h){$('#sh').innerHTML='<button class="x" onclick="closeM()">×</button>'+h;$('#md').style.display='flex'}
 function closeM(){$('#md').style.display='none';$('#sh').innerHTML=''}
 /* ---- cart / order (Cash on Delivery only) ---- */
